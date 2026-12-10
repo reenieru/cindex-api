@@ -1,0 +1,14 @@
+{
+  "name": "cindex-server",
+  "version": "1.0.0",
+  "description": "REST API for the CINDEX movie catalog using Express and Firebase Admin SDK",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "firebase-admin": "^13.0.0"
+  }
+}

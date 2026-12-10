@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.*
+credentials/
+credentials/serviceAccountKey.json
+*.log
+.DS_Store
