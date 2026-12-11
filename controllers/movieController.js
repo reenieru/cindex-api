@@ -17,6 +17,7 @@ const getAllMovies = async (req, res) => {
     const snapshot = await db.collection('movies').get();
     const result = filterAndPaginateDocuments(snapshot, req.query, {
       numericFields: ['movieId', 'releaseYear', 'genreId', 'directorId', 'duration', 'rating'],
+      booleanFields: ['receivedOscar'],
       searchFields: ['title', 'description', 'posterURL', 'trailerURL'],
     });
     res.status(200).json(result.records);

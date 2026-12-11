@@ -40,6 +40,7 @@ GET /api/genres?genreName=action
 GET /api/actors?nationality=American&search=tom
 GET /api/movieActors?movieId=101&actorId=1
 GET /api/reviews?movieId=101&rating=9
+GET /api/movies?receivedOscar=true
 ```
 
 Numeric fields are compared as numbers. Text fields are matched exactly by default, while `search` performs partial case-insensitive matching. Query filtering returns the matching record array, not an object wrapper.

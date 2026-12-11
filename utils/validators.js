@@ -172,7 +172,7 @@ async function resolveDocumentByIdentifier(collectionName, fieldName, identifier
 }
 
 function filterAndPaginateDocuments(snapshot, query, options = {}) {
-  const { numericFields = [], searchFields = [] } = options;
+  const { numericFields = [], booleanFields = [], searchFields = [] } = options;
   const ignoredParams = new Set(['limit', 'offset', 'search']);
   let records = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
 
@@ -200,6 +200,14 @@ function filterAndPaginateDocuments(snapshot, query, options = {}) {
       if (Number.isFinite(numericValue)) {
         records = records.filter((record) => Number(record[field]) === numericValue);
       }
+      continue;
+    }
+
+    if (booleanFields.includes(field)) {
+      const normalizedValue = String(rawValue).toLowerCase();
+      if (normalizedValue !== 'true' && normalizedValue !== 'false') continue;
+      const booleanValue = normalizedValue === 'true';
+      records = records.filter((record) => Boolean(record[field]) === booleanValue);
       continue;
     }
 
