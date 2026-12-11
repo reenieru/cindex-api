@@ -2,6 +2,27 @@
 
 REST API server for the CINDEX movie catalog, built with Node.js, Express, Firestore, and Firebase Authentication.
 
+## Table of Contents
+
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Firebase Configuration](#firebase-configuration)
+- [Clone the Repository](#clone-the-repository)
+- [Environment Variables](#environment-variables)
+- [Running the Server](#running-the-server)
+- [Authentication](#authentication)
+- [Record Ownership](#record-ownership)
+- [API Routes](#api-routes)
+- [Numeric and Document IDs](#numeric-and-document-ids)
+- [Movie Request Example](#movie-request-example)
+- [Project Structure](#project-structure)
+- [Query Parameters](#query-parameters)
+- [Deployment](#deployment)
+- [Troubleshooting](#troubleshooting)
+- [Security](#security)
+- [API Documentation](#api-documentation)
+- [Repository](#repository)
+
 ## Requirements
 
 - Node.js 18 or newer
