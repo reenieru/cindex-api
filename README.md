@@ -13,6 +13,7 @@ REST API server for the CINDEX movie catalog, built with Node.js, Express, Fires
 - [Authentication](#authentication)
 - [Record Ownership](#record-ownership)
 - [API Routes](#api-routes)
+- [Postman Collection](#postman-collection)
 - [Numeric and Document IDs](#numeric-and-document-ids)
 - [Movie Request Example](#movie-request-example)
 - [Project Structure](#project-structure)
@@ -166,6 +167,69 @@ PUT     /api/<resource>/<id>
 PATCH   /api/<resource>/<id>
 DELETE  /api/<resource>/<id>
 ```
+
+## Postman Collection
+
+A Postman collection can organize the API requests by resource and authentication flow.
+
+### Recommended collection structure
+
+```text
+CINDEX API
+├── Authentication
+│   ├── Sign Up
+│   ├── Sign In
+│   └── Refresh ID Token
+├── Health
+│   └── Health Check
+├── Movies
+│   ├── GET All Movies
+│   ├── GET Movie by ID
+│   ├── POST Create Movie
+│   ├── PUT Update Movie
+│   ├── PATCH Update Movie
+│   └── DELETE Movie
+├── Genres
+├── Directors
+├── Actors
+├── Movie Actors
+└── Reviews
+```
+
+### Recommended environment variables
+
+| Variable | Example value |
+|---|---|
+| `API_URL` | `http://localhost:3001/api` |
+| `FIREBASE_API_KEY` | Firebase Web API key |
+| `ID_TOKEN` | Leave blank; set automatically after sign-in |
+| `REFRESH_TOKEN` | Leave blank; set automatically after sign-in |
+
+### Sign-in token script
+
+Add this script in the **Tests** tab of the Firebase Sign Up or Sign In request:
+
+```javascript
+const response = pm.response.json();
+
+pm.test("Authentication succeeded", function () {
+    pm.expect(pm.response.code).to.equal(200);
+});
+
+if (response.idToken) {
+    pm.environment.set("ID_TOKEN", response.idToken);
+    pm.environment.set("REFRESH_TOKEN", response.refreshToken);
+    pm.environment.set("USER_ID", response.localId);
+}
+```
+
+For protected requests, select **Bearer Token** authorization and enter:
+
+```text
+{{ID_TOKEN}}
+```
+
+Run Sign Up or Sign In before testing POST, PUT, PATCH, or DELETE requests.
 
 ## Numeric and Document IDs
 
