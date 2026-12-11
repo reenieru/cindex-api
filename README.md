@@ -23,6 +23,7 @@ REST API server for the CINDEX movie catalog, built with Node.js, Express, Fires
 - [Security](#security)
 - [API Documentation](#api-documentation)
 - [Repository](#repository)
+- [Firebase Collections](#firebase-collections)
 
 ## Requirements
 
@@ -144,6 +145,40 @@ PUT, PATCH, and DELETE operations allow only the matching owner account to modif
 ```
 
 GET operations do not require authentication or ownership.
+
+## Firebase Collections
+
+The server stores records in these Firestore collections:
+
+| Collection | Numeric ID field | Main fields |
+|---|---|---|
+| `movies` | `movieId` | `title`, `description`, `releaseYear`, `genreId`, `genreIds`, `directorId`, `duration`, `rating`, `receivedOscar`, `posterURL`, `backdropURL`, `trailerURL`, `userId` |
+| `genres` | `genreId` | `genreName`, `description`, `userId` |
+| `directors` | `directorId` | `firstName`, `lastName`, `nationality`, `birthyear`, `userId` |
+| `actors` | `actorId` | `firstName`, `lastName`, `nationality`, `birthyear`, `userId` |
+| `movieActors` | `movieActorId` | `movieId`, `actorId`, `characterName`, `userId` |
+| `reviews` | `reviewId` | `movieId`, `reviewerName`, `rating`, `comment`, `reviewDate`, `userId` |
+
+### Relationships
+
+- A movie references one or more genres through `genreId` or `genreIds`.
+- A movie references a director through `directorId`.
+- A `movieActors` record connects a movie and actor through `movieId` and `actorId`.
+- A review belongs to a movie through `movieId`.
+- `userId` records the Firebase UID of the account that created the record.
+
+### Firestore document and public IDs
+
+Each Firestore document also has an automatically generated document ID, shown by the API as `id`.
+
+The API accepts both the document ID and the collection's numeric public ID:
+
+```text
+GET /api/movies/101
+GET /api/movies/0V2Hm21ERnrOJiBLanZr
+```
+
+Numeric public IDs must be unique inside their collection.
 
 ## API Routes
 
@@ -422,3 +457,19 @@ This project is hosted on GitHub:
 - **Repository**: [https://github.com/reenieru/cindex-api](https://github.com/reenieru/cindex-api)
 - **Issues**: Report bugs or request features via GitHub Issues.
 - **Pull Requests**: Contributions are welcome! Submit a pull request for review.
+
+## Firebase Collections
+
+Firestore collections and fields used by the API:
+
+| Collection | Document ID | Fields |
+|---|---|---|
+| movies | movieId \| auto-generated | title, description, releaseYear, genreId, directorId, duration, rating, receivedOscar, posterURL, userId |
+| genres | genreId \| auto-generated | genreName, userId |
+| directors | directorId \| auto-generated | name, bio, birthdate, nationality, userId |
+| actors | actorId \| auto-generated | name, bio, birthdate, nationality, userId |
+| movieActors | movieActorId \| auto-generated | movieId, actorId, userId |
+| reviews | reviewId \| auto-generated | movieId, rating, comment, userId |
+
+- `userId` is the Firebase UID of the record creator.
+- Auto-generated IDs are created by Firestore if not provided.
