@@ -164,3 +164,29 @@ The repository `.gitignore` excludes credential and environment files.
 ## API Documentation
 
 See `API_DOCUMENTATION.md` for endpoint details and Postman test checklists.
+
+## Query Parameters
+
+Collection list endpoints support exact field filters, text search, and pagination:
+
+```text
+search=<text>
+limit=<number>
+offset=<number>
+```
+
+Examples:
+
+```text
+GET /api/movies?genreId=1
+GET /api/movies?directorId=1&releaseYear=2026
+GET /api/movies?receivedOscar=true
+GET /api/movies?receivedOscar=false
+GET /api/movies?search=dune&limit=10&offset=0
+GET /api/genres?genreName=Action
+GET /api/actors?nationality=American&search=tom
+GET /api/movieActors?movieId=101&actorId=1
+GET /api/reviews?movieId=101&rating=9
+```
+
+Numeric fields are compared as numbers. Boolean fields such as `receivedOscar` accept `true` or `false`. The `search` parameter performs partial, case-insensitive text matching. `limit` controls page size, and `offset` skips records.
