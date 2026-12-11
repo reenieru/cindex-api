@@ -17,24 +17,51 @@ npm install
 
 ## Firebase Configuration
 
-Place the Firebase service-account key at:
+1. Open Firebase Console.
+2. Select the CINDEX project.
+3. Open **Project settings → Service accounts**.
+4. Generate a new private key.
+5. Save the downloaded file as:
 
 ```text
 credentials/serviceAccountKey.json
 ```
 
-The credentials directory is ignored by Git and must never be committed.
+Do not commit or share this file. The repository ignores the entire `credentials/` directory and `.env` files.
+
+## Clone the Repository
+
+```bash
+git clone https://github.com/reenieru/cindex-api.git
+cd cindex-api
+npm install
+```
+
+Place `credentials/serviceAccountKey.json` inside the cloned repository before starting the server.
 
 ## Environment Variables
 
-Create a `.env` file only if you add an environment-variable loader or configure them in your terminal or hosting service.
+The server currently reads environment variables directly from the process. It does not use a `.env` loader package.
 
-```text
-PORT=3001
-CORS_ORIGIN=http://localhost:5173
+For macOS or Linux, set variables in the terminal before starting:
+
+```bash
+export PORT=3001
+export CORS_ORIGIN="http://localhost:5173,https://your-frontend-domain.example"
+npm start
 ```
 
-`PORT` defaults to `3001`. Add allowed frontend origins as a comma-separated `CORS_ORIGIN` value when needed.
+For PowerShell:
+
+```powershell
+$env:PORT="3001"
+$env:CORS_ORIGIN="http://localhost:5173,https://your-frontend-domain.example"
+npm start
+```
+
+If `PORT` is omitted, it defaults to `3001`. Separate multiple CORS origins with commas.
+
+A `.env` file can be used on a hosting platform that supports environment-variable injection, but it is not loaded automatically by this server.
 
 ## Running the Server
 
@@ -63,6 +90,38 @@ Authorization: Bearer <FIREBASE_ID_TOKEN>
 ```
 
 POST, PUT, PATCH, and DELETE requests require authentication. GET requests are public.
+
+Obtain the token by signing up or signing in through Firebase Authentication. The Firebase response includes:
+
+- `idToken`: send this as the Bearer token.
+- `refreshToken`: exchange this for a new ID token after expiration.
+- `expiresIn`: normally `3600` seconds, approximately one hour.
+
+Authentication outcomes:
+
+| Scenario | Status | Message |
+|---|---:|---|
+| Missing Authorization header or Bearer token | `401` | Authentication required |
+| Invalid, malformed, revoked, or expired token | `401` | Invalid or expired authentication token |
+| Valid token | Request continues | Protected operation executes |
+
+Example header:
+
+```text
+Authorization: Bearer eyJhbGciOiJSUzI1NiIs...
+```
+
+## Record Ownership
+
+Created records include `userId`, which contains the Firebase UID of the account that created them.
+
+PUT, PATCH, and DELETE operations allow only the matching owner account to modify or remove a record. A different authenticated account receives:
+
+```text
+403 Forbidden
+```
+
+GET operations do not require authentication or ownership.
 
 ## API Routes
 
@@ -190,3 +249,91 @@ GET /api/reviews?movieId=101&rating=9
 ```
 
 Numeric fields are compared as numbers. Boolean fields such as `receivedOscar` accept `true` or `false`. The `search` parameter performs partial, case-insensitive text matching. `limit` controls page size, and `offset` skips records.
+
+## Project Structure
+
+```text
+cindex-api/
+├── configuration/
+│   └── firebaseConfig.js
+├── controllers/
+├── credentials/
+│   └── serviceAccountKey.json
+├── routes/
+├── utils/
+├── .gitignore
+├── API_DOCUMENTATION.md
+├── README.md
+├── package.json
+├── package-lock.json
+└── server.js
+```
+
+- `server.js` initializes Express and mounts routes.
+- `routes/` connects HTTP methods and paths to controllers.
+- `controllers/` contains CRUD and query filtering logic.
+- `configuration/` initializes Firebase Admin and Firestore.
+- `utils/` contains authentication and shared validation helpers.
+
+## Deployment
+
+Set these environment values in the hosting platform:
+
+```text
+PORT=<hosting-platform-port>
+CORS_ORIGIN=https://your-frontend-domain.example
+```
+
+Upload or securely configure the Firebase credentials outside Git. Recommended approaches:
+
+- Host the service-account JSON as an environment secret and update `firebaseConfig.js` to use it.
+- Use the hosting provider's Firebase/GCP service-account integration.
+- Use application default credentials where supported.
+
+The server entry point is `server.js`. A typical hosting start command is:
+
+```bash
+npm start
+```
+
+Before deployment, confirm:
+
+1. The service-account credentials are available to the server.
+2. The frontend domain is included in `CORS_ORIGIN`.
+3. Firebase Authentication is enabled.
+4. Firestore is created and accessible.
+5. The provider platform assigns the public `PORT` environment variable.
+
+## Troubleshooting
+
+Common issues and solutions:
+
+- **Server fails to start**: Check Node.js and npm versions. Ensure all dependencies are installed.
+- **Cannot connect to Firestore**: Verify `credentials/serviceAccountKey.json` path and permissions.
+- **CORS errors**: Ensure `CORS_ORIGIN` includes the frontend URL. Check browser console for details.
+- **Authentication errors**: Confirm Firebase ID token is valid and not expired. Check token format in the request.
+- **Authentication required**: Send a valid Firebase ID token:
+
+  ```text
+  Authorization: Bearer <FIREBASE_ID_TOKEN>
+  ```
+
+- **Invalid or expired authentication token**: Sign in again or refresh the ID token using the Firebase refresh-token endpoint.
+- **Forbidden**: The authenticated account is not the owner of the record. Sign in with the account that created the record.
+- **CORS origin not allowed**: Add the frontend origin to `CORS_ORIGIN`:
+
+  ```bash
+  export CORS_ORIGIN="http://localhost:5173,https://your-frontend-domain.example"
+  ```
+
+- **Firebase credential not found**: Verify that `credentials/serviceAccountKey.json` exists and that `firebaseConfig.js` points to the correct path.
+
+Never use the public Firebase web API key or expose the private service-account key as an environment value in frontend code.
+
+## Repository
+
+This project is hosted on GitHub:
+
+- **Repository**: [https://github.com/reenieru/cindex-api](https://github.com/reenieru/cindex-api)
+- **Issues**: Report bugs or request features via GitHub Issues.
+- **Pull Requests**: Contributions are welcome! Submit a pull request for review.
