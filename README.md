@@ -370,6 +370,37 @@ GET /api/reviews?movieId=101&rating=9
 
 Numeric fields are compared as numbers. Boolean fields such as `receivedOscar` accept `true` or `false`. The `search` parameter performs partial, case-insensitive text matching. `limit` controls page size, and `offset` skips records.
 
+### Path Parameters
+
+Single-record endpoints use `:id` as a path parameter:
+
+```text
+GET    /api/<resource>/<id>
+PUT    /api/<resource>/<id>
+PATCH  /api/<resource>/<id>
+DELETE /api/<resource>/<id>
+```
+
+The `id` path parameter accepts either the numeric public ID or the Firestore document ID:
+
+| Collection | Numeric path parameter | Example |
+|---|---|---|
+| Movies | `movieId` | `/api/movies/101` |
+| Genres | `genreId` | `/api/genres/1` |
+| Directors | `directorId` | `/api/directors/1` |
+| Actors | `actorId` | `/api/actors/1` |
+| Movie Actors | `movieActorId` | `/api/movieActors/1` |
+| Reviews | `reviewId` | `/api/reviews/1` |
+
+A Firestore document ID can also replace the numeric ID:
+
+```text
+GET /api/movies/0V2Hm21ERnrOJiBLanZr
+PUT /api/movies/0V2Hm21ERnrOJiBLanZr
+PATCH /api/movies/0V2Hm21ERnrOJiBLanZr
+DELETE /api/movies/0V2Hm21ERnrOJiBLanZr
+```
+
 ## Project Structure
 
 ```text
