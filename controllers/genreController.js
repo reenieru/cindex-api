@@ -6,13 +6,17 @@ const {
   isNumericIdUnique,
   findMoviesByGenreId,
   resolveDocumentByIdentifier,
+  filterAndPaginateDocuments,
 } = require('../utils/validators');
 
 const getAllGenres = async (req, res) => {
   try {
     const snapshot = await db.collection('genres').get();
-    const genres = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-    res.status(200).json(genres);
+    const result = filterAndPaginateDocuments(snapshot, req.query, {
+      numericFields: ['genreId'],
+      searchFields: ['genreName', 'description'],
+    });
+    res.status(200).json(result.records);
   } catch (error) {
     res.status(500).json({ message: 'Error retrieving genres', error: error.message });
   }

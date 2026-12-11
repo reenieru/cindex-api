@@ -7,13 +7,17 @@ const {
   isNumericIdUnique,
   recordExistsByNumericId,
   resolveDocumentByIdentifier,
+  filterAndPaginateDocuments,
 } = require('../utils/validators');
 
 const getAllReviews = async (req, res) => {
   try {
     const snapshot = await db.collection('reviews').get();
-    const reviews = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-    res.status(200).json(reviews);
+    const result = filterAndPaginateDocuments(snapshot, req.query, {
+      numericFields: ['reviewId', 'movieId', 'rating'],
+      searchFields: ['reviewerName', 'comment', 'reviewDate'],
+    });
+    res.status(200).json(result.records);
   } catch (error) {
     res.status(500).json({ message: 'Error retrieving reviews', error: error.message });
   }

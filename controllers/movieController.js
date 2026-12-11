@@ -9,13 +9,17 @@ const {
   recordExistsByNumericId,
   findMovieDependencies,
   resolveDocumentByIdentifier,
+  filterAndPaginateDocuments,
 } = require('../utils/validators');
 
 const getAllMovies = async (req, res) => {
   try {
     const snapshot = await db.collection('movies').get();
-    const movies = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-    res.status(200).json(movies);
+    const result = filterAndPaginateDocuments(snapshot, req.query, {
+      numericFields: ['movieId', 'releaseYear', 'genreId', 'directorId', 'duration', 'rating'],
+      searchFields: ['title', 'description', 'posterURL', 'trailerURL'],
+    });
+    res.status(200).json(result.records);
   } catch (error) {
     res.status(500).json({ message: 'Error retrieving movies', error: error.message });
   }

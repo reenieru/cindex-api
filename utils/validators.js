@@ -171,6 +171,62 @@ async function resolveDocumentByIdentifier(collectionName, fieldName, identifier
   return snapshot.empty ? null : snapshot.docs[0];
 }
 
+function filterAndPaginateDocuments(snapshot, query, options = {}) {
+  const { numericFields = [], searchFields = [] } = options;
+  const ignoredParams = new Set(['limit', 'offset', 'search']);
+  let records = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+
+  const search = typeof query.search === 'string' ? query.search.trim().toLowerCase() : '';
+  if (search) {
+    records = records.filter((record) =>
+      searchFields.some((field) =>
+        String(record[field] ?? '').toLowerCase().includes(search)
+      )
+    );
+  }
+
+  for (const [field, rawValue] of Object.entries(query)) {
+    if (!rawValue || ignoredParams.has(field)) continue;
+
+    if (Array.isArray(rawValue)) {
+      records = records.filter((record) =>
+        rawValue.some((value) => String(record[field] ?? '') === String(value))
+      );
+      continue;
+    }
+
+    if (numericFields.includes(field)) {
+      const numericValue = Number(rawValue);
+      if (Number.isFinite(numericValue)) {
+        records = records.filter((record) => Number(record[field]) === numericValue);
+      }
+      continue;
+    }
+
+    if (field === 'genreId' && Array.isArray(records[0]?.genreIds)) {
+      const numericValue = Number(rawValue);
+      records = records.filter((record) =>
+        Array.isArray(record.genreIds)
+          ? record.genreIds.some((value) => Number(value) === numericValue)
+          : Number(record.genreId) === numericValue
+      );
+      continue;
+    }
+
+    records = records.filter((record) =>
+      String(record[field] ?? '').toLowerCase() === String(rawValue).toLowerCase()
+    );
+  }
+
+  const total = records.length;
+  const offset = Math.max(0, Number.parseInt(query.offset, 10) || 0);
+  const parsedLimit = Number.parseInt(query.limit, 10);
+  const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : null;
+  const paginated = limit ? records.slice(offset, offset + limit) : records.slice(offset);
+
+  return { records: paginated, total, offset, limit, count: paginated.length };
+}
+
 module.exports = {
   isMissing,
   trimString,
@@ -187,4 +243,5 @@ module.exports = {
   findMovieDependencies,
   requireAuth,
   resolveDocumentByIdentifier,
+  filterAndPaginateDocuments,
 };

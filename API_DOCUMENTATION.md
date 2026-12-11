@@ -12,6 +12,40 @@ Authorization: Bearer <Firebase ID token>
 
 ---
 
+## Query Parameters for Collection Lists
+
+The following collection list endpoints support query parameters:
+
+- `GET /api/movies`
+- `GET /api/genres`
+- `GET /api/directors`
+- `GET /api/actors`
+- `GET /api/movieActors`
+- `GET /api/reviews`
+
+Supported parameters:
+
+- Exact field filters: use a response field name as the parameter name.
+- `search`: case-insensitive partial text search across collection-specific text fields.
+- `limit`: maximum number of records to return.
+- `offset`: number of records to skip.
+
+Examples:
+
+```text
+GET /api/movies?genreId=1
+GET /api/movies?directorId=1&releaseYear=2026
+GET /api/movies?search=inception&limit=10&offset=0
+GET /api/genres?genreName=action
+GET /api/actors?nationality=American&search=tom
+GET /api/movieActors?movieId=101&actorId=1
+GET /api/reviews?movieId=101&rating=9
+```
+
+Numeric fields are compared as numbers. Text fields are matched exactly by default, while `search` performs partial case-insensitive matching. Query filtering returns the matching record array, not an object wrapper.
+
+---
+
 ## 1. Movies (`/api/movies`)
 
 ### Endpoints

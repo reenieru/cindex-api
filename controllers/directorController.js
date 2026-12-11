@@ -7,13 +7,17 @@ const {
   isNumericIdUnique,
   findMoviesByDirectorId,
   resolveDocumentByIdentifier,
+  filterAndPaginateDocuments,
 } = require('../utils/validators');
 
 const getAllDirectors = async (req, res) => {
   try {
     const snapshot = await db.collection('directors').get();
-    const directors = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-    res.status(200).json(directors);
+    const result = filterAndPaginateDocuments(snapshot, req.query, {
+      numericFields: ['directorId', 'birthyear'],
+      searchFields: ['firstName', 'lastName', 'nationality'],
+    });
+    res.status(200).json(result.records);
   } catch (error) {
     res.status(500).json({ message: 'Error retrieving directors', error: error.message });
   }

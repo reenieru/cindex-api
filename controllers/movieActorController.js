@@ -5,13 +5,17 @@ const {
   isNumericIdUnique,
   recordExistsByNumericId,
   resolveDocumentByIdentifier,
+  filterAndPaginateDocuments,
 } = require('../utils/validators');
 
 const getAllMovieActors = async (req, res) => {
   try {
     const snapshot = await db.collection('movieActors').get();
-    const movieActors = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-    res.status(200).json(movieActors);
+    const result = filterAndPaginateDocuments(snapshot, req.query, {
+      numericFields: ['movieActorId', 'movieId', 'actorId'],
+      searchFields: ['characterName'],
+    });
+    res.status(200).json(result.records);
   } catch (error) {
     res.status(500).json({ message: 'Error retrieving movieActors', error: error.message });
   }
